@@ -1,0 +1,19 @@
+{
+  "name": "cacheprobe-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Probe HTTP cache headers for a URL list and report freshness and validators.",
+  "author": "ben4d0",
+  "license": "MIT",
+  "bin": {
+    "cacheprobe": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/cli.ts",
+    "test": "node --experimental-strip-types --test tests/"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
