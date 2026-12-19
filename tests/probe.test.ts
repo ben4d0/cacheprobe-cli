@@ -12,6 +12,7 @@ import {
   probeUrl,
 } from '../src/probe.ts';
 import type { CacheRecord } from '../src/probe.ts';
+import { UsageError, parseArgs } from '../src/cli.ts';
 import { formatJson, formatTable, summarize } from '../src/report.ts';
 
 test('parseCacheControl splits directives and strips quotes', () => {
@@ -43,6 +44,18 @@ test('parseUrlList skips comments and blank lines', () => {
   const text = '# edge assets\n\nhttps://a.test/one.js\n  https://a.test/two.css  \n';
   assert.deepEqual(parseUrlList(text), ['https://a.test/one.js', 'https://a.test/two.css']);
   assert.throws(() => parseUrlList('ftp://a.test/file'), /unsupported url/);
+});
+
+test('parseArgs normalises flags and rejects bad input', () => {
+  const options = parseArgs(['urls.txt', '--method', 'get', '--concurrency', '2', '--json']);
+  assert.equal(options.file, 'urls.txt');
+  assert.equal(options.method, 'GET');
+  assert.equal(options.concurrency, 2);
+  assert.equal(options.json, true);
+  assert.equal(options.failOnStale, false);
+  assert.throws(() => parseArgs(['urls.txt', '--nope']), UsageError);
+  assert.throws(() => parseArgs(['urls.txt', '--timeout', '0']), UsageError);
+  assert.throws(() => parseArgs([]), UsageError);
 });
 
 test('probeUrl reads cache headers from a live response', async () => {
